@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basic Calculator</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for a modern calculator look */
+        body {
+            font-family: 'Inter', sans-serif;
+            /* A subtle gradient background */
+            background: linear-gradient(to right top, #d1d5db, #e5e7eb, #f3f4f6, #f9fafb, #ffffff);
+        }
+        .calculator-body {
+            /* Neumorphic/soft UI effect */
+            background: #e0e5ec;
+            border-radius: 20px;
+            box-shadow: 9px 9px 16px #a3b1c6, -9px -9px 16px #ffffff;
+        }
+        .calculator-display {
+            background: #e0e5ec;
+            box-shadow: inset 5px 5px 10px #a3b1c6, inset -5px -5px 10px #ffffff;
+        }
+        .calc-btn {
+            background: #e0e5ec;
+            border-radius: 12px;
+            box-shadow: 5px 5px 10px #a3b1c6, -5px -5px 10px #ffffff;
+            transition: all 0.1s ease-in-out;
+        }
+        .calc-btn:active {
+            box-shadow: inset 5px 5px 10px #a3b1c6, inset -5px -5px 10px #ffffff;
+            transform: translateY(2px);
+            font-size: 1.1rem;
+        }
+        .calc-btn-operator {
+            color: #4f46e5; /* Indigo */
+        }
+        .calc-btn-special {
+             color: #dc2626; /* Red */
+        }
+        .calc-btn-equal {
+            background-color: #4f46e5;
+            color: white;
+            box-shadow: 5px 5px 10px #3c35b1, -5px -5px 10px #6257ff;
+        }
+         .calc-btn-equal:active {
+            box-shadow: inset 5px 5px 10px #3c35b1, inset -5px -5px 10px #6257ff;
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800 flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-xs sm:max-w-sm mx-auto">
+        <div class="calculator-body p-4 sm:p-6 space-y-4">
+            <!-- Display Screen -->
+            <div id="display" class="calculator-display w-full h-20 sm:h-24 rounded-lg text-right text-4xl sm:text-5xl font-light text-gray-800 flex items-center justify-end pr-4 overflow-hidden">
+                0
+            </div>
+
+            <!-- Buttons Grid -->
+            <div class="grid grid-cols-4 gap-3 sm:gap-4">
+                <!-- Row 1 -->
+                <button data-action="clear" class="calc-btn calc-btn-special text-2xl sm:text-3xl p-3 sm:p-4 col-span-2">AC</button>
+                <button data-action="delete" class="calc-btn calc-btn-special text-2xl sm:text-3xl p-3 sm:p-4">C</button>
+                <button data-operator="/" class="calc-btn calc-btn-operator text-2xl sm:text-3xl p-3 sm:p-4">&divide;</button>
+
+                <!-- Row 2 -->
+                <button data-number="7" class="calc-btn text-2xl sm:text-3xl p-3 sm:p-4">7</button>
+                <button data-number="8" class="calc-btn text-2xl sm:text-3xl p-3 sm:p-4">8</button>
+                <button data-number="9" class="calc-btn text-2xl sm:text-3xl p-3 sm:p-4">9</button>
+                <button data-operator="*" class="calc-btn calc-btn-operator text-2xl sm:text-3xl p-3 sm:p-4">&times;</button>
+
+                <!-- Row 3 -->
+                <button data-number="4" class="calc-btn text-2xl sm:text-3xl p-3 sm:p-4">4</button>
+                <button data-number="5" class="calc-btn text-2xl sm:text-3xl p-3 sm:p-4">5</button>
+                <button data-number="6" class="calc-btn text-2xl sm:text-3xl p-3 sm:p-4">6</button>
+                <button data-operator="-" class="calc-btn calc-btn-operator text-2xl sm:text-3xl p-3 sm:p-4">&minus;</button>
+
+                <!-- Row 4 -->
+                <button data-number="1" class="calc-btn text-2xl sm:text-3xl p-3 sm:p-4">1</button>
+                <button data-number="2" class="calc-btn text-2xl sm:text-3xl p-3 sm:p-4">2</button>
+                <button data-number="3" class="calc-btn text-2xl sm:text-3xl p-3 sm:p-4">3</button>
+                <button data-operator="+" class="calc-btn calc-btn-operator text-2xl sm:text-3xl p-3 sm:p-4">&plus;</button>
+
+                <!-- Row 5 -->
+                <button data-number="0" class="calc-btn text-2xl sm:text-3xl p-3 sm:p-4 col-span-2">0</button>
+                <button data-action="decimal" class="calc-btn text-2xl sm:text-3xl p-3 sm:p-4">.</button>
+                <button data-action="equals" class="calc-btn calc-btn-equal text-2xl sm:text-3xl p-3 sm:p-4">=</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const display = document.getElementById('display');
+            const buttons = document.querySelector('.grid');
+            
+            let currentOperand = '';
+            let previousOperand = '';
+            let operation = undefined;
+
+            const updateDisplay = () => {
+                display.innerText = currentOperand || previousOperand || '0';
+            };
+
+            const appendNumber = (number) => {
+                if (number === '.' && currentOperand.includes('.')) return;
+                currentOperand = currentOperand.toString() + number.toString();
+            };
+
+            const chooseOperation = (op) => {
+                if (currentOperand === '') return;
+                if (previousOperand !== '') {
+                    compute();
+                }
+                operation = op;
+                previousOperand = currentOperand;
+                currentOperand = '';
+            };
+
+            const compute = () => {
+                let computation;
+                const prev = parseFloat(previousOperand);
+                const current = parseFloat(currentOperand);
+                if (isNaN(prev) || isNaN(current)) return;
+
+                switch (operation) {
+                    case '+':
+                        computation = prev + current;
+                        break;
+                    case '-':
+                        computation = prev - current;
+                        break;
+                    case '*':
+                        computation = prev * current;
+                        break;
+                    case '/':
+                        computation = prev / current;
+                        break;
+                    default:
+                        return;
+                }
+                currentOperand = computation;
+                operation = undefined;
+                previousOperand = '';
+            };
+
+            const clear = () => {
+                currentOperand = '';
+                previousOperand = '';
+                operation = undefined;
+            };
+
+            const del = () => {
+                currentOperand = currentOperand.toString().slice(0, -1);
+            };
+
+            buttons.addEventListener('click', (e) => {
+                const button = e.target;
+                if (button.hasAttribute('data-number')) {
+                    appendNumber(button.dataset.number);
+                    updateDisplay();
+                }
+                if (button.hasAttribute('data-operator')) {
+                    chooseOperation(button.dataset.operator);
+                    updateDisplay();
+                }
+                if (button.dataset.action === 'equals') {
+                    compute();
+                    updateDisplay();
+                }
+                if (button.dataset.action === 'clear') {
+                    clear();
+                    updateDisplay();
+                }
+                 if (button.dataset.action === 'delete') {
+                    del();
+                    updateDisplay();
+                }
+                if (button.dataset.action === 'decimal') {
+                    appendNumber('.');
+                    updateDisplay();
+                }
+            });
+
+            // Keyboard support
+            window.addEventListener('keydown', (e) => {
+                if (e.key >= 0 && e.key <= 9) {
+                    appendNumber(e.key);
+                    updateDisplay();
+                }
+                if (e.key === '.') {
+                    appendNumber('.');
+                    updateDisplay();
+                }
+                if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+                    chooseOperation(e.key);
+                    updateDisplay();
+                }
+                if (e.key === 'Enter' || e.key === '=') {
+                    e.preventDefault(); // prevent form submission if any
+                    compute();
+                    updateDisplay();
+                }
+                if (e.key === 'Backspace') {
+                    del();
+                    updateDisplay();
+                }
+                if (e.key === 'Escape') {
+                    clear();
+                    updateDisplay();
+                }
+            });
+
+            updateDisplay();
+        });
+    </script>
+</body>
+</html>
